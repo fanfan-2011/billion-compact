@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Billion Compact",
+    "description": "快速压缩上下文，减少 token 消耗：90% 自动触发、/compact 指令、一键压缩与模型选择。",
+    "detail": "README.md"
+  }
+}

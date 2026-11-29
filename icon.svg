@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Billion Compact">
+  <defs>
+    <linearGradient id="bc-a" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#9b6bff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bc-a)" opacity="0.14"/>
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" fill="none" stroke="url(#bc-a)" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M22 20v8h8" fill="none" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26.5 24.5L16.5 34.5" fill="none" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M42 20v8h-8" fill="none" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.5 24.5l10 10" fill="none" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M20 44h24" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M26 39.5L20.5 44l5.5 4.5" fill="none" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 39.5l5.5 4.5-5.5 4.5" fill="none" stroke="url(#bc-a)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Logs and local state
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local DSH profile data that must never be committed
+.dsh/
+*.session

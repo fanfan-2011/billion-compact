@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Billion Compact",
+    "description": "Fast context compaction that cuts token usage: automatic at 90% context, /compact, one-click header button, and model selection.",
+    "detail": "README.md"
+  }
+}

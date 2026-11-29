@@ -1,0 +1,11 @@
+- insert:
+    - id: billion-compact
+      name: billion-compact
+      config:
+        auto: true
+        thresholdRatio: 0.9
+        headroomTokens: 0
+        maxTokens: 4096
+        retainRatio: 0.16
+        summarizationProvider: ''
+        summarizationModel: ''
