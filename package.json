@@ -1,13 +1,13 @@
 {
   "name": "billion-compact",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fast, configurable context compaction for DeepSeek Harness: one-click, /compact, 90% auto-trigger, model selection, and a settings UI.",
   "type": "module",
   "license": "MIT",
   "icon": "icon.svg",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.1"
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
   },
   "exports": {
     ".": "./index.js",

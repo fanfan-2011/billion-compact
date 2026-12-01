@@ -244,6 +244,7 @@ export class BillionCompactEngine extends BasicCompactionEngine {
     this.lastAutoError = ''
     this.lastAutoErrorAt = 0
     this.gateTelemetry = { checks: 0, gatedEntries: [], lastAt: null }
+    this.admission = { allowed: 0, rejected: 0, lastRejectStatus: null, lastRejectAt: null }
     this.rescueRetries = new Map()
     this.suppressBroadcast = 0
     /** @type {Map<string, Set<number>>} session id -> deleted turn numbers */
@@ -888,7 +889,65 @@ export class BillionCompactEngine extends BasicCompactionEngine {
     })
   }
 
+  /**
+   * Admit one Web request against DSH's own access layer.
+   *
+   * `webServer` routes get no Host/Origin fence and no browser authentication
+   * from DSH, so every route registered here asks `connection` itself, exactly
+   * like the shipped `open-in-app` plugin does: `requestRejection` applies the
+   * deployment's Host/Origin policy (which defeats DNS rebinding and cross-site
+   * calls) and authenticates the caller through the login-token cookie. The
+   * check is synchronous in DSH; a missing service, a throwing check or an
+   * unexpected (asynchronous) verdict refuses the request instead of serving it,
+   * because "no answer" must never mean "allowed".
+   *
+   * @param {import('node:http').IncomingMessage} req
+   * @returns {0 | 401 | 403 | 503} 0 when the request may proceed.
+   */
+  _admitRequest(req) {
+    let connection = null
+    try {
+      connection = this.ctx.get('connection')
+    } catch {
+      connection = null
+    }
+    if (!connection || typeof connection.requestRejection !== 'function') {
+      this._noteRejection(503)
+      return 503
+    }
+    try {
+      const rejection = connection.requestRejection(req)
+      if (rejection === undefined) {
+        this.admission.allowed += 1
+        return 0
+      }
+      if (typeof rejection === 'object' && rejection !== null) {
+        this._noteRejection(403)
+        return 403
+      }
+      const status = rejection === 401 ? 401 : 403
+      this._noteRejection(status)
+      return status
+    } catch {
+      this._noteRejection(403)
+      return 403
+    }
+  }
+
+  _noteRejection(status) {
+    this.admission.rejected += 1
+    this.admission.lastRejectStatus = status
+    this.admission.lastRejectAt = Date.now()
+  }
+
   async _handleHttp(req, res) {
+    const admission = this._admitRequest(req)
+    if (admission !== 0) {
+      res.statusCode = admission
+      res.setHeader('cache-control', 'no-store')
+      res.end()
+      return
+    }
     const url = new URL(req.url ?? ROUTE_PREFIX, 'http://localhost')
     const path = url.pathname
     try {
@@ -902,7 +961,7 @@ export class BillionCompactEngine extends BasicCompactionEngine {
         return this._events(req, res)
       }
       if (req.method === 'GET' && path === `${ROUTE_PREFIX}/gate`) {
-        return json(res, 200, { ok: true, gate: this.gateTelemetry })
+        return json(res, 200, { ok: true, gate: this.gateTelemetry, admission: this.admission })
       }
       if (req.method === 'GET' && path === `${ROUTE_PREFIX}/deleted-turns`) {
         await this._loadDeletedTurns()
@@ -957,6 +1016,7 @@ export class BillionCompactEngine extends BasicCompactionEngine {
       },
       session: null,
       lastSummarize: this.lastSummarize ?? null,
+      admission: this.admission,
     }
     if (typeof sessionId === 'string' && sessionId !== '') {
       try {

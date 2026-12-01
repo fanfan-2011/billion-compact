@@ -25,7 +25,8 @@ you hover it, and can be closed with its own × button.
 
 ## Install
 
-Requires **DeepSeek Harness >= 0.2.0-rc.1** (Node ^22.19.0 || >=24).
+Requires **DeepSeek Harness >= 0.2.2-rc.1 < 0.3** (Node ^22.19.0 || >=24), because the
+HTTP routes are admitted through `connection.requestRejection` and `connection.admit`.
 
 Install this folder as a local plugin/bundle, either from the DSH UI:
 
@@ -68,6 +69,15 @@ context window instead of a fixed headroom.
 - `POST /billion-compact/turn/delete` — `{ sessionId, turn }`: delete one turn.
 - `GET /billion-compact/events` — SSE stream of compaction results, auto errors and
   deleted turns.
+
+Every route above is admitted through the host access layer: the handler calls
+`ctx.connection.requestRejection` first, the same check the shipped `open-in-app` plugin
+uses. Its Host/Origin fence refuses a cross-site call (403, including DNS rebinding) and
+its login-token cookie authenticates everyone else (401 when missing). The check is
+synchronous in DSH, so a missing `connection` service, a throwing check or a non-boolean
+verdict refuses the request instead of serving it. A page open in your browser therefore
+cannot drive these routes, including the ones that change a session (`POST /config`,
+`POST /compact`, `POST /turn/delete`).
 
 ## Notes
 
